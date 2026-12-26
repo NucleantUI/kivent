@@ -14,8 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # What is built is set in pyproject.toml. The Android wheels are built in
-  # android.yml, which also runs them in an emulator.
+  # What is built is set in pyproject.toml.
   wheels:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
@@ -44,6 +43,10 @@ jobs:
             os: macos-latest
             platform: ios
             artifact: ios
+          - name: Android
+            os: ubuntu-latest
+            platform: android
+            artifact: android
     steps:
       - uses: actions/checkout@v7
 
