@@ -50,9 +50,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # An iOS wheel is built with the macOS Python of the same version, so
+      # both are installed. The last one is the Python that runs cibuildwheel.
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.14'
+          python-version: |
+            3.13
+            3.14
 
       - name: Build the wheels
         run: |
