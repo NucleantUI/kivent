@@ -72,14 +72,14 @@ jobs:
             --extra-index-url https://kivy.org/downloads/simple/ \
             "kivy>=3.0.0.dev0,<4"
 
-      # The modules aren't on PyPI and build against each other, so they are
-      # built in order in one environment instead of in isolation.
+      # KivEnt is built in this environment instead of in isolation, so that
+      # it is compiled against the Kivy installed above.
       - name: Install build requirements
         run: |
           python -m pip install --upgrade pip
           python - <<'EOF' > build-requirements.txt
           import tomllib
-          with open('modules/core/pyproject.toml', 'rb') as f:
+          with open('pyproject.toml', 'rb') as f:
               print('\n'.join(tomllib.load(f)['build-system']['requires']))
           EOF
           cat build-requirements.txt
@@ -88,15 +88,10 @@ jobs:
             "cymunk @ git+https://github.com/kivy/cymunk"
           python -m pip install tmx six
 
-      - name: Build and install modules
+      - name: Build and install KivEnt
         run: |
-          for module in core cymunk maps particles projectiles; do
-            echo "::group::$module"
-            python -m pip wheel --no-build-isolation --no-deps \
-              -w "dist/$module" "./modules/$module"
-            python -m pip install --no-deps "dist/$module"/*.whl
-            echo "::endgroup::"
-          done
+          python -m pip wheel --no-build-isolation --no-deps -w dist .
+          python -m pip install --no-deps dist/*.whl
 
       # Runners have no display or GPU, so this only checks that every
       # compiled extension loads.
@@ -112,5 +107,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ matrix.os }}-py${{ matrix.python }}${{ matrix.kivy == '3' && '-kivy3' || '' }}
-          path: dist/*/*.whl
+          path: dist/*.whl
           retention-days: 7

@@ -1,0 +1,63 @@
+name: Wheels
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # What is built is set in pyproject.toml. The Android wheels are built in
+  # android.yml, which also runs them in an emulator.
+  wheels:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x86_64
+            os: ubuntu-latest
+            platform: linux
+            artifact: linux-x86_64
+          - name: Linux aarch64
+            os: ubuntu-24.04-arm
+            platform: linux
+            artifact: linux-aarch64
+          - name: macOS
+            os: macos-latest
+            platform: macos
+            artifact: macos
+          - name: Windows
+            os: windows-latest
+            platform: windows
+            artifact: windows
+          - name: iOS
+            os: macos-latest
+            platform: ios
+            artifact: ios
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Build the wheels
+        run: |
+          python -m pip install cibuildwheel==4.4.0
+          python -m cibuildwheel --platform ${{ matrix.platform }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cibuildwheel-${{ matrix.artifact }}
+          path: wheelhouse/*.whl
+          retention-days: 7

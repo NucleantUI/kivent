@@ -131,15 +131,10 @@ scripts/install_all.sh
 ```powershell
 python -m pip install "setuptools>=84.0.0" "wheel~=0.47.0" -r requirements.txt
 python -m pip install kivy_deps.glew_dev kivy_deps.sdl2_dev
-python -m pip install --no-build-isolation ./modules/core
-python -m pip install --no-build-isolation ./modules/cymunk
-python -m pip install --no-build-isolation ./modules/maps
-python -m pip install --no-build-isolation ./modules/particles
-python -m pip install --no-build-isolation ./modules/projectiles
+python -m pip install --no-build-isolation ".[maps]"
 ```
 
-The order matters, because the modules use each other. That's it, KivEnt is
-installed!
+That's it, KivEnt is installed!
 
 #### Kivy 2 or Kivy 3?
 
@@ -172,11 +167,7 @@ need it, but if you have it, use these commands instead of steps 3 and 4:
 ```bash
 uv venv --python 3.14
 uv pip install "setuptools>=84.0.0" "wheel~=0.47.0" -r requirements.txt
-uv pip install --no-build-isolation ./modules/core
-uv pip install --no-build-isolation ./modules/cymunk
-uv pip install --no-build-isolation ./modules/maps
-uv pip install --no-build-isolation ./modules/particles
-uv pip install --no-build-isolation ./modules/projectiles
+uv pip install --no-build-isolation ".[maps]"
 ```
 
 On Windows, also run this after the second command:
@@ -201,37 +192,33 @@ yourself.
 ```bash
 uv init my-game
 cd my-game
-uv add "kivent-core @ git+https://github.com/kivy/kivent#subdirectory=modules/core"
-uv add "kivent-cymunk @ git+https://github.com/kivy/kivent#subdirectory=modules/cymunk"
+uv add "kivent @ git+https://github.com/kivy/kivent"
 ```
 
-Only add the [modules](#modules) you use. For the others, change both names:
-`kivent-maps` is in `modules/maps`, and so on. The first one takes a few minutes.
+This takes a few minutes. To load maps from the Tiled editor, use `kivent[maps]`
+as the name.
 
-uv writes them into your `pyproject.toml`, so anyone who works on your game can
-install the same modules with `uv sync`:
+uv writes it into your `pyproject.toml`, so anyone who works on your game can
+install the same KivEnt with `uv sync`:
 
 ```toml
 [project]
 dependencies = [
-    "kivent-core",
-    "kivent-cymunk",
+    "kivent",
 ]
 
 [tool.uv.sources]
-kivent-core = { git = "https://github.com/kivy/kivent", subdirectory = "modules/core" }
-kivent-cymunk = { git = "https://github.com/kivy/kivent", subdirectory = "modules/cymunk" }
+kivent = { git = "https://github.com/kivy/kivent" }
 ```
 
 To make sure that your game stays on Kivy 2 when Kivy 3 is released, add
-`[kivy2]` to the first name:
+`[kivy2]` to the name:
 
 ```bash
-uv add "kivent-core[kivy2] @ git+https://github.com/kivy/kivent#subdirectory=modules/core"
+uv add "kivent[kivy2] @ git+https://github.com/kivy/kivent"
 ```
 
-Every module has `[kivy2]` and `[kivy3]`, but choosing once is enough, because
-they all share one Kivy.
+There is a `[kivy3]` too.
 
 <details>
 <summary><b>On Windows, do this first</b></summary>
@@ -241,18 +228,18 @@ KivEnt needs some extra files to build on Windows. Add this to the end of your
 
 ```toml
 [tool.uv.extra-build-dependencies]
-kivent-core = ["kivy_deps.glew_dev", "kivy_deps.sdl2_dev"]
-kivent-cymunk = ["kivy_deps.glew_dev", "kivy_deps.sdl2_dev"]
-kivent-maps = ["kivy_deps.glew_dev", "kivy_deps.sdl2_dev"]
-kivent-particles = ["kivy_deps.glew_dev", "kivy_deps.sdl2_dev"]
-kivent-projectiles = ["kivy_deps.glew_dev", "kivy_deps.sdl2_dev"]
+kivent = ["kivy_deps.glew_dev", "kivy_deps.sdl2_dev"]
 ```
 
 </details>
 
-**Using pip?** `pip` can't install these modules straight from GitHub, because
-they need each other to build. Follow steps 1 to 4, and run your game with that
-environment active.
+**Using pip?** Install Cymunk first, because it isn't on PyPI, where `pip` would
+look for it:
+
+```bash
+python -m pip install "cymunk @ git+https://github.com/kivy/cymunk"
+python -m pip install "kivent @ git+https://github.com/kivy/kivent"
+```
 
 ## Run an example
 
@@ -439,7 +426,7 @@ from simple to advanced. To run one, open its folder and run `python main.py`.
 
 ## Modules
 
-KivEnt is split into modules, so a game only needs the ones it uses.
+KivEnt is installed as one package, `kivent`, with these modules in it.
 
 | Module | What it adds | Also needs |
 |---|---|---|
@@ -467,7 +454,7 @@ KivEnt then has to be built for Android too:
    and download the `android-wheels` files. You need to be signed in to GitHub,
    and they are deleted after 7 days.
 2. Unzip them into a `wheels` folder in your project.
-3. Point KivyForge at that folder, and list the KivEnt modules you use.
+3. Point KivyForge at that folder, and add `kivent` to your dependencies.
 
 [`.github/android`](.github/android) is a small, complete app that does this. Our
 tests build it and run it in the emulator, so copy its `pyproject.toml` if you

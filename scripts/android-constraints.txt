@@ -1,0 +1,9 @@
+# The Kivy that the Android wheels are built with.
+#
+# For Android, cibuildwheel installs Kivy for the build machine and then takes
+# Kivy's build settings from its Android wheel of the same version, so both
+# have to exist. PyPI has the first one. The second one is on:
+#   Python 3.13: Kivy School's index, https://pypi.anaconda.org/kivyschool/simple
+#   Python 3.14: KivyForge's index, https://elliotgarbus.github.io/kivy-mobile-wheels/simple/
+kivy==2.3.1; python_version < "3.14"
+kivy==2.3.2; python_version >= "3.14"

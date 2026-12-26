@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build and install every KivEnt module into the current Python environment.
+# Build and install KivEnt into the current Python environment.
 # Set PYTHON to use another Python, such as PYTHON=python3.
 # Set KIVY=2 or KIVY=3 to install that version of Kivy and build with it.
 set -euo pipefail
@@ -23,8 +23,6 @@ export CYTHON_FORCE_REGEN=1
 "$PYTHON" -m pip install "setuptools>=84.0.0" "wheel~=0.47.0" \
     -r requirements.txt
 
-# The modules aren't on PyPI and build against each other, so they are
-# installed in order, and built in this environment instead of in isolation.
-for module in core cymunk maps particles projectiles; do
-    "$PYTHON" -m pip install --no-build-isolation "./modules/$module"
-done
+# Built in this environment instead of in isolation, so that KivEnt is compiled
+# against the Kivy and the Cymunk that it will run with.
+"$PYTHON" -m pip install --no-build-isolation ".[maps]"

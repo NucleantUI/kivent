@@ -1,0 +1,171 @@
+[project]
+name = "kivent"
+version = "3.0.0"
+description = "A game engine for the Kivy Framework."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Kivy Team and other contributors", email = "kivy-dev@googlegroups.com" },
+]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: MacOS X",
+    "Environment :: Win32 (MS Windows)",
+    "Environment :: X11 Applications",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Operating System :: Android",
+    "Operating System :: iOS",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: BSD :: FreeBSD",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Cython",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Games/Entertainment",
+    "Topic :: Multimedia :: Graphics :: 2D Rendering",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
+dependencies = ["kivy>=2.3.1,<4", "cymunk"]
+
+[project.optional-dependencies]
+# kivent_maps loads Tiled maps with these.
+maps = ["tmx>=1.10", "six>=1.17.0"]
+# To stay on one version of Kivy, such as kivent[kivy2]
+kivy2 = ["kivy>=2.3.1,<3"]
+kivy3 = ["kivy>=3.0.0.dev0,<4"]
+
+[build-system]
+requires = [
+    "setuptools>=84.0.0",
+    "wheel~=0.47.0",
+    "Cython>=3.1.0,<3.4",
+    "kivy>=2.3.1,<4",
+    # On Windows, Kivy's OpenGL header includes the one from GLEW.
+    "kivy_deps.glew_dev; sys_platform == 'win32'",
+    # Only for its Cython declarations and Chipmunk's headers.
+    "cymunk @ git+https://github.com/kivy/cymunk",
+]
+build-backend = "setuptools.build_meta"
+
+# The packages are in modules/, one folder each. setup.py adds the extensions.
+[tool.setuptools]
+packages = [
+    "kivent_core",
+    "kivent_core.managers",
+    "kivent_core.memory_handlers",
+    "kivent_core.rendering",
+    "kivent_core.systems",
+    "kivent_core.uix",
+    "kivent_cymunk",
+    "kivent_maps",
+    "kivent_particles",
+    "kivent_projectiles",
+]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+kivent_core = "modules/core/kivent_core"
+kivent_cymunk = "modules/cymunk/kivent_cymunk"
+kivent_maps = "modules/maps/kivent_maps"
+kivent_particles = "modules/particles/kivent_particles"
+kivent_projectiles = "modules/projectiles/kivent_projectiles"
+
+# The Cython declarations, for projects that compile against KivEnt.
+[tool.setuptools.package-data]
+"*" = ["*.pxd", "*.pxi"]
+
+# Cymunk isn't on PyPI.
+[tool.uv.sources]
+cymunk = { git = "https://github.com/kivy/cymunk" }
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+
+# ---------------------------------------------------------------------------
+# cibuildwheel
+#
+#     cibuildwheel                    wheels for this computer
+#     cibuildwheel --platform ios     or android, on a Mac or on Linux
+# ---------------------------------------------------------------------------
+[tool.cibuildwheel]
+# The Python versions that Kivy has wheels for.
+build = "cp311-* cp312-* cp313-* cp314-*"
+test-command = "python {project}/.github/scripts/import_extensions.py"
+# Cymunk isn't on PyPI, so it's built before the wheel is installed, which
+# would otherwise look for it there.
+before-test = 'pip install "cymunk @ git+https://github.com/kivy/cymunk"'
+
+[tool.cibuildwheel.environment]
+# The C files that Cython writes next to the sources depend on the platform,
+# so they are written again for every wheel.
+CYTHON_FORCE_REGEN = "1"
+
+# The machines that build wheels have no display and no GPU.
+[tool.cibuildwheel.test-environment]
+KIVY_NO_ARGS = "1"
+KIVY_GL_BACKEND = "mock"
+KIVY_WINDOW = "sdl2"
+SDL_VIDEODRIVER = "dummy"
+
+[tool.cibuildwheel.linux]
+archs = ["auto64"]
+# Kivy has no musllinux wheels.
+skip = "*-musllinux_*"
+# Kivy's headers include OpenGL's, and Kivy loads libGL in the tests.
+before-all = "yum install -y mesa-libGL-devel"
+
+[tool.cibuildwheel.macos]
+archs = ["x86_64", "arm64"]
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
+
+[tool.cibuildwheel.ios]
+build = "cp313-* cp314-*"
+archs = ["arm64_iphoneos", "arm64_iphonesimulator", "x86_64_iphonesimulator"]
+# No tools besides the compiler and git are needed.
+xbuild-tools = []
+# Kivy can't open a window in cibuildwheel's test app.
+test-command = ""
+
+# Build requirements are installed for iOS. Kivy's iOS wheels are on Kivy
+# School's index, and pip must not build the newer Kivy on PyPI instead.
+[tool.cibuildwheel.ios.environment]
+PIP_EXTRA_INDEX_URL = "https://pypi.anaconda.org/kivyschool/simple"
+PIP_ONLY_BINARY = "kivy"
+CYTHON_FORCE_REGEN = "1"
+
+[tool.cibuildwheel.android]
+build = "cp313-* cp314-*"
+archs = ["arm64_v8a", "x86_64"]
+# Kivy can't open a window in cibuildwheel's test app.
+test-command = ""
+
+# Build requirements are installed for the build machine, so Kivy's build
+# settings are then taken from its Android wheel of the same version. Those
+# wheels are on Kivy School's and KivyForge's indexes, and
+# scripts/android-constraints.txt picks a version that has one.
+[tool.cibuildwheel.android.environment]
+PIP_EXTRA_INDEX_URL = "https://pypi.anaconda.org/kivyschool/simple https://elliotgarbus.github.io/kivy-mobile-wheels/simple/"
+PIP_ONLY_BINARY = "kivy"
+PIP_CONSTRAINT = "scripts/android-constraints.txt"
+CYTHON_FORCE_REGEN = "1"
+
+[tool.cibuildwheel.android.xbuild-files]
+kivy = [
+    "kivy/include/config.h",
+    "kivy/include/config.pxi",
+    "kivy/setupconfig.py",
+]

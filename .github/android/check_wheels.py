@@ -19,29 +19,27 @@ def extensions(folder):
 
 
 def main(argument):
+    expected = [name for folder in FOLDERS for name in extensions(folder)]
     if argument == '--list':
-        for folder in FOLDERS:
-            print('\n'.join(extensions(folder)))
+        print('\n'.join(expected))
         return 0
+    wheels = list(pathlib.Path(argument).glob('kivent-*.whl'))
+    if not wheels:
+        print('no KivEnt wheel found')
+        return 1
     failed = False
-    for folder in FOLDERS:
-        wheels = list(pathlib.Path(argument).glob(f'kivent_{folder}-*.whl'))
-        if not wheels:
-            print(f'kivent_{folder}: no wheel found')
-            failed = True
-        for wheel in wheels:
-            built = {
-                name.split('.', 1)[0].replace('/', '.')
-                for name in zipfile.ZipFile(wheel).namelist()
-                if name.endswith('.so')
-            }
-            expected = extensions(folder)
-            missing = [name for name in expected if name not in built]
-            print(f'{wheel.name}: {len(expected) - len(missing)}'
-                  f'/{len(expected)} extensions')
-            for name in missing:
-                print(f'  missing {name}')
-            failed = failed or bool(missing)
+    for wheel in wheels:
+        built = {
+            name.split('.', 1)[0].replace('/', '.')
+            for name in zipfile.ZipFile(wheel).namelist()
+            if name.endswith('.so')
+        }
+        missing = [name for name in expected if name not in built]
+        print(f'{wheel.name}: {len(expected) - len(missing)}'
+              f'/{len(expected)} extensions')
+        for name in missing:
+            print(f'  missing {name}')
+        failed = failed or bool(missing)
     return int(failed)
 
 

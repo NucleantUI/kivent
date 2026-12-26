@@ -58,25 +58,20 @@ jobs:
             --extra-index-url https://kivy.org/downloads/simple/ \
             "kivy>=3.0.0.dev0,<4"
 
-      # The modules aren't on PyPI and build against each other, so they are
-      # built in order in one environment instead of in isolation.
-      - name: Build and install modules
+      # KivEnt is built in this environment instead of in isolation, so that
+      # it is compiled against the Kivy installed above.
+      - name: Build and install KivEnt
         run: |
           python -m pip install --upgrade pip
           python - <<'EOF' > build-requirements.txt
           import tomllib
-          with open('modules/core/pyproject.toml', 'rb') as f:
+          with open('pyproject.toml', 'rb') as f:
               print('\n'.join(tomllib.load(f)['build-system']['requires']))
           EOF
           python -m pip install -r build-requirements.txt tmx six
           python -m pip install --no-build-isolation \
             "cymunk @ git+https://github.com/kivy/cymunk"
-          for module in core cymunk maps particles projectiles; do
-            echo "::group::$module"
-            python -m pip install --no-build-isolation --no-deps \
-              "./modules/$module"
-            echo "::endgroup::"
-          done
+          python -m pip install --no-build-isolation --no-deps .
 
       - name: Switch to the development version of Kivy 3
         if: matrix.built-with

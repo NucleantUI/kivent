@@ -1,0 +1,6 @@
+recursive-include modules/core/kivent_core *.pxd *.pxi *.pyx
+recursive-include modules/cymunk/kivent_cymunk *.pxd *.pxi *.pyx
+recursive-include modules/maps/kivent_maps *.pxd *.pxi *.pyx
+recursive-include modules/particles/kivent_particles *.pxd *.pxi *.pyx
+recursive-include modules/projectiles/kivent_projectiles *.pxd *.pxi *.pyx
+global-exclude *.c

@@ -7,11 +7,7 @@ dependencies = [
     "kivy==2.3.2",
     "pyjnius",
     "cymunk==0.0.0.dev0",
-    "kivent-core",
-    "kivent-cymunk",
-    "kivent-maps",
-    "kivent-particles",
-    "kivent-projectiles",
+    "kivent[maps]",
 ]
 
 [tool.kivy]
