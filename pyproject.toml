@@ -34,7 +34,10 @@ classifiers = [
     "Topic :: Multimedia :: Graphics :: 2D Rendering",
     "Topic :: Software Development :: Libraries :: Application Frameworks",
 ]
-dependencies = ["kivy>=2.3.1,<4", "cymunk"]
+dependencies = [
+    "kivy>=2.3.1,<4", 
+    #"cymunk"
+]
 
 [project.optional-dependencies]
 # kivent_maps loads Tiled maps with these.
@@ -98,6 +101,11 @@ inline-quotes = "single"
 #
 #     cibuildwheel                    wheels for this computer
 #     cibuildwheel --platform ios     or android, on a Mac or on Linux
+#
+# To build with other wheels of Kivy, such as a patched Kivy, name their
+# folder in KIVY_WHEELS:
+#
+#     KIVY_WHEELS=../wheelhouse cibuildwheel --platform ios
 # ---------------------------------------------------------------------------
 [tool.cibuildwheel]
 # The Python versions that Kivy has wheels for.
@@ -111,6 +119,8 @@ before-test = 'pip install "cymunk @ git+https://github.com/kivy/cymunk"'
 # The C files that Cython writes next to the sources depend on the platform,
 # so they are written again for every wheel.
 CYTHON_FORCE_REGEN = "1"
+# The folder in KIVY_WHEELS, if it is set.
+PIP_FIND_LINKS = "$KIVY_WHEELS"
 
 # The machines that build wheels have no display and no GPU.
 [tool.cibuildwheel.test-environment]
@@ -125,6 +135,9 @@ archs = ["auto64"]
 skip = "*-musllinux_*"
 # Kivy's headers include OpenGL's, and Kivy loads libGL in the tests.
 before-all = "yum install -y mesa-libGL-devel"
+# The build is in a container. It only gets the variables named here, and the
+# computer's files are in /host there: KIVY_WHEELS=/host/<folder>
+environment-pass = ["KIVY_WHEELS"]
 
 [tool.cibuildwheel.macos]
 archs = ["x86_64", "arm64"]
@@ -144,6 +157,7 @@ test-command = ""
 # School's index, and pip must not build the newer Kivy on PyPI instead.
 [tool.cibuildwheel.ios.environment]
 PIP_EXTRA_INDEX_URL = "https://pypi.anaconda.org/kivyschool/simple"
+PIP_FIND_LINKS = "$KIVY_WHEELS"
 PIP_ONLY_BINARY = "kivy"
 CYTHON_FORCE_REGEN = "1"
 
@@ -159,6 +173,7 @@ test-command = ""
 # scripts/android-constraints.txt picks a version that has one.
 [tool.cibuildwheel.android.environment]
 PIP_EXTRA_INDEX_URL = "https://pypi.anaconda.org/kivyschool/simple https://elliotgarbus.github.io/kivy-mobile-wheels/simple/"
+PIP_FIND_LINKS = "$KIVY_WHEELS"
 PIP_ONLY_BINARY = "kivy"
 PIP_CONSTRAINT = "scripts/android-constraints.txt"
 CYTHON_FORCE_REGEN = "1"
